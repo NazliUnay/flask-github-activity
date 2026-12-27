@@ -1,21 +1,16 @@
-# Python 3.11 slim sürümünü baz alıyoruz
-FROM python:3.11-slim
+FROM python:3.12-slim
 
-# Çalışma dizinini belirle
 WORKDIR /app
 
-# Önce requirements.txt'i kopyala
-COPY requirements.txt requirements.txt
-
-# Paketleri yükle
+# Paketler ayrı katmanda: kod değişince yeniden kurulmaz
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Tüm proje dosyalarını kopyala
 COPY . .
 
-# Flask uygulamasını dış IP'den erişilebilir yapıyoruz, port 5001'i açıyoruz
-ENV FLASK_RUN_HOST=0.0.0.0
-ENV FLASK_RUN_PORT=5001
+# Uygulama root yetkisiyle çalışmaz
+RUN useradd --create-home appuser
+USER appuser
 
-# Uygulamayı başlat
-CMD ["python", "app.py"]
+EXPOSE 5001
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--threads", "4", "app:app"]

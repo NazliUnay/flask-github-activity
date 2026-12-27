@@ -1,7 +1,12 @@
 import os
+import re
 import time
 import io
 from collections import Counter
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import requests
 from flask import Flask, jsonify, render_template, request, abort, send_file
 
@@ -9,6 +14,9 @@ app = Flask(__name__)
 
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 BASE = "https://api.github.com"
+
+# GitHub usernames: letters, digits and hyphens, at most 39 characters
+USERNAME = re.compile(r"[A-Za-z0-9-]{1,39}")
 
 # Simple in-memory cache (TTL + ETag)
 CACHE_TTL_SECONDS = 180  # 3 minutes
@@ -27,6 +35,9 @@ def fetch_user_events(username, per_page=100, pages=1):
     Fetch public events for a user.
     Uses TTL cache and ETag to reduce API calls.
     """
+    if not USERNAME.fullmatch(username):
+        abort(400, description="Invalid GitHub username.")
+
     key = ("events", username.lower())
     now = time.time()
     cached = event_cache.get(key)
@@ -98,13 +109,6 @@ def health():
 @app.route("/charts/<username>/events-per-day.png")
 def chart_events_per_day(username):
     """Return a PNG line chart of daily event counts for the given user."""
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-    except Exception:
-        abort(500, description="matplotlib is not installed. Please install it with `pip install matplotlib`.")
-
     events = fetch_user_events(username, per_page=100, pages=2)
 
     per_day = Counter()
@@ -134,6 +138,5 @@ def chart_events_per_day(username):
     return send_file(buf, mimetype="image/png")
 
 
-
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5001)
+    app.run(port=5001)

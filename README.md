@@ -1,82 +1,81 @@
-# 📊 Flask GitHub Activity
+# Flask GitHub Activity
 
-GitHub kullanıcılarının **etkinliklerini görselleştiren** basit bir Flask uygulaması.  
-Uygulama, [GitHub Public Events API](https://docs.github.com/en/rest/activity/events?apiVersion=2022-11-28) üzerinden veri çekerek web arayüzünde listeler.
+<a href="README.md"><img src="docs/lang-tr-on.svg" alt="Türkçe" height="28"></a> <a href="README.en.md"><img src="docs/lang-en-off.svg" alt="English" height="28"></a>
 
----
+Bir GitHub kullanıcısının son herkese açık etkinliklerini listeleyen ve günlere göre
+grafiğini çizen bir Flask uygulaması.
 
-## 🚀 Özellikler
-- Belirtilen GitHub kullanıcısının son aktivitelerini görüntüleme
-- Flask tabanlı web arayüzü
-- İstekler için `requests` kütüphanesi entegrasyonu
-- Docker desteği (kolay dağıtım için)
+<img src="docs/image2.png" width="600" alt="Bir kullanıcının günlük etkinlik sayısını gösteren çizgi grafik">
 
----
+## Ne yapar?
 
-## 🛠️ Kurulum ve Çalıştırma
+- Etkinlikleri türü, deposu ve zamanıyla listeler.
+- Günlük etkinlik sayısını grafik olarak çizer.
+- Aynı veriyi JSON olarak da sunar.
+- GitHub'a az istek gönderir: cevaplar 3 dakika bellekte tutulur, süre dolunca ETag ile
+  yalnızca değişiklik olup olmadığı sorulur.
 
-### 1. Reponun Klonlanması
+<img src="docs/image3.png" width="600" alt="Etkinliklerin tür, depo ve zaman bilgisiyle listesi">
+
+## Çalıştırma
+
+[Python](https://www.python.org) 3.12 veya üstü gerekir.
+
 ```bash
 git clone https://github.com/NazliUnay/flask-github-activity.git
-cd flask-github-activity
+cd flask-github-activity/github-activity-flask
+python -m venv .venv
 ```
 
-### 2. Sanal Ortam Oluşturma (Önerilen)
-```bash
-python -m venv venv
-```
-Aktifleştirme:
-- **Windows**: `venv\Scripts\activate`
-- **Linux/Mac**: `source venv/bin/activate`
+Sanal ortamı etkinleştirin: Windows'ta `.venv\Scripts\activate`, Linux ve macOS'ta
+`source .venv/bin/activate`. Ardından:
 
-### 3. Gerekli Bağımlılıkların Yüklenmesi
 ```bash
 pip install -r requirements.txt
+python app.py
 ```
 
-### 4. Uygulamanın Çalıştırılması
+Uygulama `http://localhost:5001` adresinde açılır.
+
+### Docker ile
+
 ```bash
-cd github-activity-flask
-flask run
-```
-
-Tarayıcıda şu adrese git:
-👉 [http://127.0.0.1:5000](http://127.0.0.1:5000)
-
----
-
-## 🐳 Docker ile Çalıştırma
-```bash
+cd flask-github-activity/github-activity-flask
 docker build -t flask-github-activity .
-docker run -p 5000:5000 flask-github-activity
+docker run --rm -p 5001:5001 flask-github-activity
 ```
 
----
+### İstek sınırı
 
-## 📷 Ekran Görüntüsü
-### Kullanıcı Giriş ###
-<img src="docs/image1.png" alt="Flask GitHub Activity" width="600"/>
+GitHub, kimliksiz isteklere saatlik bir sınır koyar. Sınırı yükseltmek için `GITHUB_TOKEN`
+ortam değişkenine bir erişim anahtarı verilebilir. Anahtarı koda veya depoya yazmayın.
 
-### Grafik ###
-<img src="docs/image2.png" alt="Flask GitHub Activity" width="600"/>
+## Adresler
 
-### Kullanıcı Olayları ###
-<img src="docs/image3.png" alt="Flask GitHub Activity" width="600"/>
+| Adres | Ne döner? |
+| --- | --- |
+| `/u?username=<ad>` | Etkinlik sayfası |
+| `/api/u/<ad>/events?type=PushEvent` | JSON, `type` isteğe bağlı |
+| `/charts/<ad>/events-per-day.png` | Grafik |
+| `/healthz` | Uygulama çalışıyor mu? |
 
----
+## Testler
 
-## 👩‍💻 Geliştirici Bilgileri
+```bash
+pip install pytest
+python -m pytest
+```
 
-- **Ad Soyad**: Şerife Nazlı Ünay  
-- **Üniversite**: Necmettin Erbakan Üniversitesi  
-- **Bölüm**: Bilgisayar Mühendisliği  
-- **LinkedIn**: [linkedin.com/in/serife-nazli-unay](https://www.linkedin.com/in/serife-nazli-unay/)
+Testler GitHub'a bağlanmaz, API cevaplarını taklit eder. Önbellek, ETag, grafik, hata
+kodları ve geçersiz kullanıcı adları denenir.
 
----
+## Sınırlar
 
-## ✉️ İletişim
+- GitHub bu API'de yalnızca yakın tarihli etkinlikleri verir, tüm geçmişi göstermez.
+- Önbellek bellektedir, uygulama yeniden başlayınca boşalır.
 
-Her türlü öneri, soru veya geri bildirim için benimle iletişime geçebilirsiniz:  
-📧 unay.nazli42@gmail.com
+## Kullanılanlar
 
+Python, Flask, Requests, Matplotlib, Gunicorn, Docker
 
+[LinkedIn](https://www.linkedin.com/in/serife-nazli-unay/)
